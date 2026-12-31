@@ -136,19 +136,24 @@ def build_21_tests(class_key, subject_name):
         })
     return test_list
 
+import fitz
+
 def render_live_exam_screen(paper_path, duration_mins, test_title):
-    """सीधे इसी वेबसाइट के पेज पर ऊपर चिपका रहने वाला Countdown Timer और नीचे PDF खोलता है"""
-    with open(paper_path, "rb") as f:
-        base64_pdf = base64.b64encode(f.read()).decode("utf-8")
+    """बिना किसी बाहरी इंटरनेट स्क्रिप्ट के 1 सेकंड में मोबाइल पर पेपर और टाइमर खोलता है"""
+    doc = fitz.open(paper_path)
+    pages_html = ""
+    for i in range(len(doc)):
+        pix = doc.load_page(i).get_pixmap(dpi=130)
+        b64_img = base64.b64encode(pix.tobytes("png")).decode("utf-8")
+        pages_html += f'<img src="data:image/png;base64,{b64_img}" style="width:100%; margin-bottom:12px; background:white; box-shadow:0 2px 6px rgba(0,0,0,0.4);" />'
 
     exam_html = f"""
     <!DOCTYPE html>
     <html>
     <head>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <script src="https://cloudflare.com"></script>
         <style>
-            body {{ margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #eef2f5; }}
+            body {{ margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #525659; }}
             .sticky-timer-bar {{
                 position: fixed; top: 0; left: 0; width: 100%;
                 background: linear-gradient(90deg, #b71c1c, #d32f2f);
@@ -162,11 +167,7 @@ def render_live_exam_screen(paper_path, duration_mins, test_title):
             }}
             #pdf-container {{
                 margin-top: 52px; height: 570px; overflow-y: auto; padding: 10px;
-                text-align: center; border: 2px solid #2a5298; border-radius: 8px; background: #525659;
-            }}
-            canvas {{
-                max-width: 100%; height: auto !important; margin-bottom: 12px;
-                box-shadow: 0 2px 6px rgba(0,0,0,0.45); background: white;
+                text-align: center; border: 2px solid #2a5298; border-radius: 8px;
             }}
         </style>
     </head>
@@ -176,7 +177,7 @@ def render_live_exam_screen(paper_path, duration_mins, test_title):
             <span class="timer-text" id="countdown">00:00:00</span>
         </div>
         <div id="pdf-container">
-            <p id="loading-msg" style="color:white; margin-top:40px;">📄 प्रश्न पत्र लोड हो रहा है...</p>
+            {pages_html}
         </div>
         <script>
             let totalSeconds = {duration_mins} * 60;
@@ -198,30 +199,12 @@ def render_live_exam_screen(paper_path, duration_mins, test_title):
             }}
             updateTimer();
             setInterval(updateTimer, 1000);
-
-            const pdfData = atob("{base64_pdf}");
-            const pdfjsLib = window['pdfjs-dist/build/pdf'];
-            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
-            pdfjsLib.getDocument({{data: pdfData}}).promise.then(function(pdf) {{
-                document.getElementById('loading-msg').style.display = 'none';
-                const container = document.getElementById('pdf-container');
-                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {{
-                    pdf.getPage(pageNum).then(function(page) {{
-                        const viewport = page.getViewport({{scale: 1.6}});
-                        const canvas = document.createElement('canvas');
-                        const context = canvas.getContext('2d');
-                        canvas.height = viewport.height;
-                        canvas.width = viewport.width;
-                        container.appendChild(canvas);
-                        page.render({{canvasContext: context, viewport: viewport}});
-                    }});
-                }}
-            }});
         </script>
     </body>
     </html>
     """
     components.html(exam_html, height=640, scrolling=False)
+
 def check_cooldown():
     last_submit = st.session_state.get("last_submit_time")
     if last_submit and COOLDOWN_MINS > 0:
