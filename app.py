@@ -6,12 +6,10 @@ import base64
 import fitz
 from datetime import datetime, date, timedelta
 
-try:
-    from checker_engine import evaluate_student_copy
-    from pdf_maker import generate_checked_pdf
-    MODULES_READY = True
-except ImportError:
-    MODULES_READY = False
+from checker_engine import evaluate_student_copy
+from pdf_maker import generate_checked_pdf
+MODULES_READY = True
+
 
 st.set_page_config(page_title="CBSE AI Smart Test Portal", page_icon="📝", layout="centered")
 
