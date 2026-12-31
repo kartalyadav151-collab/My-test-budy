@@ -7,9 +7,9 @@
     "English": { "start_date": "2026-12-31", "gap_days": 2, "duration_mins": 90 }
   },
   "Class_10": {
-    "Science": { "start_date": "2026-12-31", "gap_days": 2, "duration_mins": 90 },
-    "Mathematics": { "start_date": "2026-12-31", "gap_days": 2, "duration_mins": 90 },
-    "Social Science": { "start_date": "2026-12-31", "gap_days": 2, "duration_mins": 90 },
-    "English": { "start_date": "2026-12-31", "gap_days": 2, "duration_mins": 90 }
+    "Science": { "start_date": "2026-12-31", "gap_days": 2, "duration_mins": 180 },
+    "Mathematics": { "start_date": "2026-12-31", "gap_days": 2, "duration_mins": 180 },
+    "Social Science": { "start_date": "2026-12-31", "gap_days": 2, "duration_mins": 180 },
+    "English": { "start_date": "2026-12-31", "gap_days": 2, "duration_mins": 180 }
   }
 }
